@@ -1,0 +1,17 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>NimbusCart</title>
+<style>body{font-family:Arial;max-width:900px;margin:40px auto;background:#f5f8fc;color:#17324d}table{width:100%;border-collapse:collapse;background:#fff}th,td{padding:10px;border:1px solid #ccd6e0}form{display:flex;gap:8px;margin:18px 0}input,button{padding:10px}#error{color:#b42318}</style></head>
+<body><h1>NimbusCart Product Catalog</h1><div id="error"></div>
+<form id="form"><input id="name" placeholder="Product name" required><input id="price" type="number" step="0.01" placeholder="Price" required><input id="stock" type="number" placeholder="Stock" required><button>Add product</button></form>
+<table><thead><tr><th>Name</th><th>Price</th><th>Stock</th></tr></thead><tbody id="products"></tbody></table>
+<script>
+const form=document.getElementById('form');
+const products=document.getElementById('products');
+const errorBox=document.getElementById('error');
+const nameInput=document.getElementById('name');
+const priceInput=document.getElementById('price');
+const stockInput=document.getElementById('stock');
+const escapeHtml=value=>String(value).replace(/[&<>'"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c]));
+async function load(){try{let r=await fetch('/api/items');if(!r.ok)throw Error('API unavailable');let a=await r.json();products.innerHTML=a.map(x=>`<tr><td>${escapeHtml(x.name)}</td><td>₹${Number(x.price).toFixed(2)}</td><td>${Number(x.stock)}</td></tr>`).join('');errorBox.textContent=''}catch(e){errorBox.textContent=e.message}}
+form.onsubmit=async e=>{e.preventDefault();try{let r=await fetch('/api/items',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:nameInput.value,price:Number(priceInput.value),stock:Number(stockInput.value)})});if(!r.ok){let b=await r.json().catch(()=>({}));throw Error(b.error||'Could not add product')}form.reset();await load()}catch(e){errorBox.textContent=e.message}};load();
+</script></body></html>

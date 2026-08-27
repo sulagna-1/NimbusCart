@@ -1,0 +1,43 @@
+services:
+  db:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: nimbuscart
+      MYSQL_USER: nimbus
+      MYSQL_PASSWORD: nimbuspass
+      MYSQL_ROOT_PASSWORD: rootpass
+    volumes:
+      - nimbuscart_mysql:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost -uroot -prootpass --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  api:
+    build: ./app/api
+    environment:
+      DB_HOST: db
+      DB_PORT: 3306
+      DB_USER: nimbus
+      DB_PASSWORD: nimbuspass
+      DB_NAME: nimbuscart
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8080/health')"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  web:
+    build: ./app/frontend
+    ports:
+      - "8081:80"
+    depends_on:
+      api:
+        condition: service_healthy
+
+volumes:
+  nimbuscart_mysql:

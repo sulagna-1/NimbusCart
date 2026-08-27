@@ -1,0 +1,4 @@
+region           = "eu-north-1"
+key_name         = "your-existing-key-pair-name"
+private_key_path = "/home/your-user/.ssh/your-key.pem"
+db_password      = "replace-with-a-strong-password"
